@@ -36,9 +36,9 @@ else
 endif
  
 # Partie A : toutes les cibles « actions » sont déclarées .PHONY
-.PHONY: help install start dev test check health package \
-        start-bg stop restart status ci clean distclean
- 
+.PHONY: help install start dev test test-unit test-integration \
+        coverage check health package start-bg stop restart \
+        status ci clean distclean
 # ---------------------------------------------------------------------
 # Partie F (bonus) : aide générée automatiquement à partir des commentaires « ## »
 # C'est la première cible : « make » tout seul affiche donc l'aide.
@@ -70,8 +70,16 @@ start: node_modules ## Lance ArtiShop (Ctrl+C pour arrêter)
 dev: node_modules ## Lance ArtiShop en mode dev (redémarre à chaque modification)
 	PORT=$(PORT) $(NPM) run dev
  
-test: node_modules ## Lance les tests
-	$(NPM) test
+test-unit: node_modules ## Lance les tests unitaires
+	$(NPM) run test:unit
+
+test-integration: node_modules ## Lance les tests d'intégration
+	$(NPM) run test:integration
+
+test: test-unit test-integration ## Lance tous les tests
+
+coverage: node_modules ## Mesure la couverture des tests
+	$(NPM) run coverage
  
 check: test ## Alias de test (nom standard GNU)
  
@@ -85,7 +93,7 @@ health: ## Vérifie que le serveur répond (il doit être lancé)
 #   « | $(DIST) » : dépendance d'ordre. Le dossier doit exister,
 #   mais sa date ne déclenche pas de reconstruction.
 # ---------------------------------------------------------------------
-package: $(ARCHIVE) ## Crée l'archive de livraison dans dist/
+package: test $(ARCHIVE) ## Crée l'archive après validation des tests
  
 $(ARCHIVE): $(SRC) package.json package-lock.json README.md | $(DIST)
 	tar -czf $@ src public package.json package-lock.json README.md
