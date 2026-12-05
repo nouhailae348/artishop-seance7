@@ -22,15 +22,18 @@ function sousTotal(lignes) {
 
 // Applique les codes promo saisis par le client.
 function appliquerPromos(montant, codes = []) {
-const uniques = [...new Set(codes)];
-  return uniques.reduce((m, code) => {
+  const codesUniques = [...new Set(codes)];
+
+  return codesUniques.reduce((montantCourant, code) => {
     if (!(code in PROMOS)) {
       throw new Error(`Code promo inconnu : ${code}`);
     }
-    return m * (1 - PROMOS[code]);
+
+    const tauxRemise = PROMOS[code];
+
+    return montantCourant * (1 - tauxRemise);
   }, montant);
 }
-
 // Frais de livraison selon la ville, offerts à partir du seuil
 function fraisLivraison(montant, ville) {
   const frais = fraisParVille[ville];
